@@ -1,46 +1,69 @@
 # Loan EMI Calculator
 
-A small React component that takes a loan amount, annual interest rate and tenure, and shows the monthly EMI, total interest and total payment.
+A full-featured loan EMI calculator built with React and Vite. Enter an amount, interest rate and tenure to get the monthly EMI, total interest and the full repayment schedule, then see how prepayments change the cost.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev     # http://localhost:5173
-npm test        # unit tests for the EMI maths and validation
+npm test        # unit tests for the maths and validation
 npm run build   # production build in dist/
 ```
 
-## How it works
+## Features
 
-EMI uses the standard reducing-balance formula:
+**Core**
+- Monthly EMI, total interest, total payment, with live updates as you type
+- Loan amount, interest rate and tenure (in years or months), each with a number field and a synced slider
+- Input validation with inline messages (required, numeric, range, whole months), shown after a field is touched
+
+**Beyond the brief**
+- Full amortization schedule, yearly with expandable months, or monthly. Export to CSV or print
+- Extra monthly prepayment: shows interest saved and how much sooner the loan ends
+- Processing fee and an all-in cost figure
+- Balance-over-time chart with hover tooltip, plus a principal vs interest donut (hand-written SVG, no chart library)
+- Loan type presets (home, car, personal, education)
+- Currency switch (INR, USD, EUR, GBP) with correct number formatting
+- Compare up to 4 saved scenarios side by side; the cheapest is highlighted (kept in localStorage)
+- Shareable link: the inputs are encoded in the URL hash
+- Light and dark theme, remembers your choice, respects the system setting
+- Responsive layout, keyboard and screen-reader friendly (labels, `aria-invalid`, `role="alert"`, live results), reduced-motion support
+
+## How the maths works
 
 ```
 EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
 ```
 
-- `P` is the principal, `r` the monthly rate (annual % / 12 / 100), `n` the number of months.
-- Total payment = EMI * n, and total interest = total payment - P.
-- At 0% interest the formula divides by zero, so that case is handled separately as `P / n`.
+`P` is the principal, `r` the monthly rate (annual % / 12 / 100), `n` the number of months. At 0% interest the formula divides by zero, so that case is handled as `P / n`. With a prepayment, the schedule is simulated month by month: interest = balance * r, the rest of the EMI plus the extra amount reduce the principal, and the loan closes when the balance reaches zero.
 
-## Validation
+## Validation rules
 
 | Field | Rule |
 | --- | --- |
-| Amount | Required, number, 1,000 to 10 crore |
-| Rate | Required, number, 0% to 50% |
-| Tenure | Required, in years or months, must come to a whole number of months, 1 month to 40 years |
-
-Errors show after a field is touched (on blur), so the form is not red on first load. Results update live and are hidden while any field is invalid, rather than showing a misleading number.
+| Amount | Required, 1,000 to 10 crore |
+| Rate | Required, 0% to 50% |
+| Tenure | Required, a whole number of months, 1 month to 40 years |
+| Processing fee | Optional, 0% to 10% |
+| Prepayment | Optional, 0 up to the loan amount |
 
 ## Structure
 
-- `src/emi.js`: pure functions (`calculateEmi`, `validate`), no React, easy to test.
-- `src/emi.test.js`: tests using Node's built-in test runner, no extra dependencies. Includes a hand-checkable case (10,00,000 at 10% for 5 years gives about 21,247.04).
-- `src/EmiCalculator.jsx`: the UI component. Labels, `aria-invalid` and `role="alert"` errors, and an `aria-live` results area keep it accessible.
+```
+src/emi.js            pure logic: calculateEmi, buildSchedule, summarize, validate
+src/emi.test.js       13 tests (Node's built-in runner, no extra dependencies)
+src/format.js         currency and date formatting
+src/hooks.js          animated numbers, localStorage state
+src/EmiCalculator.jsx the main component
+src/components/       Field, Donut, BalanceChart, Schedule, Scenarios
+```
 
-## Assumptions and limits
+The calculation code has no React in it, so it is easy to test and reuse.
 
-- Currency is shown as INR with Indian digit grouping; change `fmt` in `EmiCalculator.jsx` for another locale.
-- EMI is computed from exact (unrounded) values. Real lenders round the EMI to the rupee, so their totals can differ by a few rupees.
-- No amortization schedule or charts. I kept scope to what was asked.
+## Assumptions
+
+- EMI is computed from exact values. Lenders usually round the EMI, so their totals can differ by a few rupees.
+- Interest is compounded monthly on the reducing balance, the usual convention for retail loans.
+- The first EMI is due one month after the chosen start month.
+- Changing currency changes formatting and slider ranges only; it does not convert the amount.
