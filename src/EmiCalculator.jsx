@@ -35,9 +35,8 @@ function readHash() {
 export default function EmiCalculator() {
   const [form, setForm] = useState(() => ({ ...DEFAULTS, ...readHash() }));
   const [touched, setTouched] = useState({});
-  const [theme, setTheme] = useLocalStorage("emi-theme", () =>
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-  );
+  // The royal dark look is the default; the choice is remembered.
+  const [theme, setTheme] = useLocalStorage("emi-theme-v2", "dark");
   const [scenarios, setScenarios] = useLocalStorage("emi-scenarios", []);
   const [toast, setToast] = useState("");
 
@@ -126,7 +125,7 @@ export default function EmiCalculator() {
       <header className="topbar no-print">
         <div className="brand">
           <span className="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18h18M4 18 3 7l5 4 4-6 4 6 5-4-1 11" /></svg>
           </span>
           <div>
             <h1>Loan EMI Calculator</h1>
@@ -280,6 +279,7 @@ export default function EmiCalculator() {
       </section>
 
       <footer className="no-print">
+        <span className="footer-mark" aria-hidden="true">♛</span>
         EMI = P × r × (1+r)<sup>n</sup> ÷ ((1+r)<sup>n</sup> − 1). Figures are estimates; your lender's rounding may differ slightly.
       </footer>
 

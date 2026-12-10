@@ -27,7 +27,7 @@ npm run build   # production build in dist/
 - Currency switch (INR, USD, EUR, GBP) with correct number formatting
 - Compare up to 4 saved scenarios side by side; the cheapest is highlighted (kept in localStorage)
 - Shareable link: the inputs are encoded in the URL hash
-- Light and dark theme, remembers your choice, respects the system setting
+- Royal dark theme (deep violet, burgundy and gold) with an ivory-and-gold light mode; remembers your choice
 - Responsive layout, keyboard and screen-reader friendly (labels, `aria-invalid`, `role="alert"`, live results), reduced-motion support
 
 ## How the maths works
