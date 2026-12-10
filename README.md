@@ -1,5 +1,7 @@
 # Loan EMI Calculator
 
+**Live demo: https://asuraa777.github.io/emi-calculator/**
+
 A full-featured loan EMI calculator built with React and Vite. Enter an amount, interest rate and tenure to get the monthly EMI, total interest and the full repayment schedule, then see how prepayments change the cost.
 
 ## Run it
